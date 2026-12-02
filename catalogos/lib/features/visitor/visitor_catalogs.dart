@@ -367,6 +367,7 @@ class VisitorCatalogApi {
           data: <String, dynamic>{
             'clientOrderId': clientOrderId,
             'shortUuid': shortUuid,
+            'source': 'flyplus',
             'buyer': <String, dynamic>{
               'nombre': ?clean(buyer.nombre),
               'celular': ?clean(buyer.celular),
