@@ -33,6 +33,20 @@ void main() {
         '57e0dffb',
       );
     });
+    test('enlaces de compartir que hay que resolver por redirect', () {
+      for (final String u in <String>[
+        'https://share.minymol.com/abc123',
+        'https://pos.flystock.com.co/share/agb9IBa2bxSG',
+      ]) {
+        expect(isShareRedirectLink(Uri.parse(u)), isTrue, reason: u);
+      }
+      for (final String u in <String>[
+        'https://cat.flystock.com.co/278c9542',
+        'https://api.minymol.com/catalog/short/57e0dffb',
+      ]) {
+        expect(isShareRedirectLink(Uri.parse(u)), isFalse, reason: u);
+      }
+    });
     test('inválidos', () {
       expect(parseCatalogCode(''), isNull);
       expect(parseCatalogCode('corto'), isNull);

@@ -209,7 +209,7 @@ class _AddCatalogSheetState extends ConsumerState<AddCatalogSheet> {
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
-                          hintText: 'https://share.minymol.com/…',
+                          hintText: 'Pega el enlace o código del catálogo',
                           hintStyle: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF8A97AB),

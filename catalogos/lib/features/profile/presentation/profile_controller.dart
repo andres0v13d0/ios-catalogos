@@ -129,7 +129,10 @@ class ProfileController extends Notifier<ProfileState> {
       mimeType: mime,
     );
     if (up is Err<String>) {
-      state = state.copyWith(isLoading: false, errorMessage: up.failure.message);
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: up.failure.message,
+      );
       return false;
     }
     final Result<Reseller> result = await _repo.updateMe(

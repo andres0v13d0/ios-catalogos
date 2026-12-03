@@ -649,11 +649,13 @@ class _PurchaseCard extends ConsumerWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: const Text('Proveedor'),
-              trailing: TextButton.icon(
-                onPressed: () => openVisitorChat(context, ref, catalog),
-                icon: const Icon(LucideIcons.messageCircle, size: 18),
-                label: const Text('Chat'),
-              ),
+              trailing: catalog.isFlystock
+                  ? null
+                  : TextButton.icon(
+                      onPressed: () => openVisitorChat(context, ref, catalog),
+                      icon: const Icon(LucideIcons.messageCircle, size: 18),
+                      label: const Text('Chat'),
+                    ),
             ),
           for (final ResellerOrderItem it in order.items)
             ListTile(

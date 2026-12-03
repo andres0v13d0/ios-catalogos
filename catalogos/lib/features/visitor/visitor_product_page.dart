@@ -249,37 +249,42 @@ class _VisitorProductPageState extends ConsumerState<VisitorProductPage> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: TextButton.icon(
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.secondary,
-                            backgroundColor: const Color(0x14004AAD),
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                      if (!widget.catalog.isFlystock) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.secondary,
+                              backgroundColor: const Color(0x14004AAD),
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            shape: const StadiumBorder(),
-                            textStyle: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                            onPressed: () => openVisitorChat(
+                              context,
+                              ref,
+                              widget.catalog,
+                              product: p,
                             ),
-                          ),
-                          onPressed: () => openVisitorChat(
-                            context,
-                            ref,
-                            widget.catalog,
-                            product: p,
-                          ),
-                          icon: const Icon(LucideIcons.messageCircle, size: 16),
-                          label: const Text(
-                            'Preguntar por este producto',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            icon: const Icon(
+                              LucideIcons.messageCircle,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Preguntar por este producto',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),

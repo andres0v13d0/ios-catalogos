@@ -400,7 +400,11 @@ class _ConfirmDialog extends StatelessWidget {
 
 /// Cuadro de la foto de perfil (inicial si no hay foto) con insignia de cámara.
 class _PhotoBox extends StatelessWidget {
-  const _PhotoBox({required this.name, required this.fotoUrl, required this.onTap});
+  const _PhotoBox({
+    required this.name,
+    required this.fotoUrl,
+    required this.onTap,
+  });
 
   final String name;
   final String? fotoUrl;

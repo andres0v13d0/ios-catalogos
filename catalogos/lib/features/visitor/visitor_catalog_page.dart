@@ -136,7 +136,7 @@ class _VisitorCatalogPageState extends ConsumerState<VisitorCatalogPage> {
                   ],
                 ),
                 actions: <Widget>[
-                  if (catalog != null)
+                  if (catalog != null && !catalog.isFlystock)
                     BrandHeaderButton(
                       icon: LucideIcons.messageCircle,
                       label: 'Chatear con el proveedor',

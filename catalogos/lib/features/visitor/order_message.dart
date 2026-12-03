@@ -54,7 +54,9 @@ String buildOrderMessage(
       ? 'Total estimado: ${formatCop(total)}'
       : 'Precios por confirmar con el proveedor';
   return '¡Hola!\n\nEste es mi pedido de ${lines.length} $word:\n\n$products'
-      '\n\n$totalLine\n\nPuedes ver todos los detalles aquí: $link\n\n¡Gracias!';
+      '\n\n$totalLine'
+      '${link.isEmpty ? '' : '\n\nPuedes ver todos los detalles aquí: $link'}'
+      '\n\n¡Gracias!';
 }
 
 /// Resumen corto para la vista previa del enlace ("6 Tenis, 12 Sandalia y 2 más").

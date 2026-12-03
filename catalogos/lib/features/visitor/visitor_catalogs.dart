@@ -25,10 +25,19 @@ class VisitorCatalog {
     this.priceField,
     this.phone,
     this.isReseller = false,
+    this.isFlystock = false,
+    this.requiresCheckout = true,
   });
 
   /// Catálogo de un revendedor visto como público: no se muestra el proveedor.
   final bool isReseller;
+
+  /// Catálogo del POS de Flystock (llega por el puente del backend): sin chat con
+  /// proveedor y su pedido se ve en pos.flystock.com.co.
+  final bool isFlystock;
+
+  /// `false` = el catálogo solo arma el mensaje de WhatsApp, no crea pedido.
+  final bool requiresCheckout;
 
   final String shortUuid;
   final String catalogId;
@@ -62,6 +71,8 @@ class VisitorCatalog {
     'priceField': priceField,
     'phone': phone,
     'isReseller': isReseller,
+    'isFlystock': isFlystock,
+    'requiresCheckout': requiresCheckout,
   };
 
   factory VisitorCatalog.fromJson(Map<String, dynamic> j) => VisitorCatalog(
@@ -74,6 +85,8 @@ class VisitorCatalog {
     priceField: j['priceField'] as String?,
     phone: j['phone'] as String?,
     isReseller: j['isReseller'] as bool? ?? false,
+    isFlystock: j['isFlystock'] as bool? ?? false,
+    requiresCheckout: j['requiresCheckout'] as bool? ?? true,
   );
 }
 
@@ -242,6 +255,15 @@ String? parseCatalogCode(String raw) {
   return code.length >= 8 ? code : null;
 }
 
+/// Enlaces de "compartir" que hay que seguir (302) para sacar el código del catálogo:
+/// `share.minymol.com/<id>` y `pos.flystock.com.co/share/<id>` (el id no es el código).
+bool isShareRedirectLink(Uri uri) {
+  final String host = uri.host.toLowerCase();
+  if (host == 'share.minymol.com') return true;
+  return host.endsWith('flystock.com.co') &&
+      uri.pathSegments.where((String s) => s.isNotEmpty).firstOrNull == 'share';
+}
+
 /// Acceso a los endpoints públicos (no requieren sesión).
 class VisitorCatalogApi {
   VisitorCatalogApi(this._dio, {bool Function(String id)? isReseller})
@@ -263,7 +285,7 @@ class VisitorCatalogApi {
     final Uri? uri = Uri.tryParse(
       raw.trim().contains('://') ? raw.trim() : 'https://${raw.trim()}',
     );
-    if (uri != null && uri.host == 'share.minymol.com') {
+    if (uri != null && isShareRedirectLink(uri)) {
       final Response<dynamic> r = await _dio.get<dynamic>(
         uri.replace(query: '').toString(),
         options: Options(
@@ -341,6 +363,8 @@ class VisitorCatalogApi {
         priceField: c?['priceField'] as String?,
         phone: first(<Object?>[d['telefono'], c?['telefono']]),
         isReseller: !shared && c?['isReseller'] == true,
+        isFlystock: d['isFlystock'] == true,
+        requiresCheckout: d['requiresCheckout'] != false,
       ),
       newIds: ids(d['newProductIds']),
       ids: ids(d['productIds']),

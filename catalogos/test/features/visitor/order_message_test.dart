@@ -74,6 +74,12 @@ void main() {
       expect(m, contains('Precios por confirmar con el proveedor'));
     });
 
+    test('sin enlace (catálogo sin checkout) omite la línea del detalle', () {
+      final String m = buildOrderMessage(<CartLine>[_l('A', 1)], '', total: 0);
+      expect(m, isNot(contains('Puedes ver')));
+      expect(m, endsWith('¡Gracias!'));
+    });
+
     test('un solo producto va en singular', () {
       expect(
         buildOrderMessage(<CartLine>[_l('A', 1)], 'u', total: 0),

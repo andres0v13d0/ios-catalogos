@@ -575,9 +575,26 @@ class _OrderSummaryPageState extends ConsumerState<OrderSummaryPage> {
         catalog?.shortUuid ?? widget.catalogId.substring(0, 8);
     final String catalogName = catalog?.name ?? lines.first.catalogName;
     final String? providerName = catalog?.providerName;
+    // Catálogo con checkout apagado: no se crea pedido, solo se arma el WhatsApp.
+    final bool noOrder = catalog != null && !catalog.requiresCheckout;
+    final bool flystock = catalog?.isFlystock ?? false;
     try {
       final SubmittedOrder o;
-      if (ref.read(isSignedInProvider)) {
+      if (noOrder) {
+        if ((catalog.phone ?? '').isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _sending = false;
+            _error = 'Este catálogo no tiene WhatsApp para enviar el pedido.';
+          });
+          return;
+        }
+        o = SubmittedOrder(
+          number: 0,
+          total: lines.fold<num>(0, (num t, CartLine l) => t + l.lineTotal),
+        );
+      } else if (ref.read(isSignedInProvider) && !flystock) {
+        // (Flystock no conoce las compras de revendedor: va por el pedido público.)
         // Revendedor con sesión: el pedido queda en su cuenta ("Mis compras").
         final Result<SubmittedOrder> res = await ref
             .read(purchasesRepositoryProvider)
@@ -631,6 +648,8 @@ class _OrderSummaryPageState extends ConsumerState<OrderSummaryPage> {
       if (phone != null && phone.isNotEmpty) {
         final String link = o.orderId == null
             ? ''
+            : flystock
+            ? 'https://pos.flystock.com.co/orden-catalogo/${o.orderId}'
             : await ref
                   .read(visitorCatalogApiProvider)
                   .createOrderShare(
@@ -656,8 +675,10 @@ class _OrderSummaryPageState extends ConsumerState<OrderSummaryPage> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            'Pedido #${o.number} enviado a ${providerName ?? catalogName} (${formatCop(o.total)})'
-            '${whatsappFailed ? '. No pudimos abrir WhatsApp.' : ''}',
+            noOrder
+                ? 'Pedido listo para enviar a ${providerName ?? catalogName} por WhatsApp'
+                : 'Pedido #${o.number} enviado a ${providerName ?? catalogName} (${formatCop(o.total)})'
+                      '${whatsappFailed ? '. No pudimos abrir WhatsApp.' : ''}',
           ),
         ),
       );
